@@ -1,0 +1,71 @@
+
+================ QUIBBLE PHASE D — 20 TEST CASES (offline harness) ================
+
+TC1 — Olga, Nick, Mary, Nestor register
+  PASS  TC1 all four registered (201)  — {"Olga":201,"Nick":201,"Mary":201,"Nestor":201}
+
+TC2 — all four log in and receive JWT tokens
+  PASS  TC2 four tokens issued
+
+TC3 — Olga calls the API without a token (should be 401)
+  PASS  TC3 unauthorised without token (401)  — got 401
+
+TC4 — Olga posts in Tech with a short expiry
+  PASS  TC4 Olga post created (201)  — status=Live
+
+TC5 — Nick posts in Tech
+  PASS  TC5 Nick post created (201)
+
+TC6 — Mary posts in Tech
+  PASS  TC6 Mary post created (201)
+
+TC7 — Nick & Olga browse Tech: 3 posts, zero likes/dislikes/comments
+  PASS  TC7 three Tech posts exist  — count=3
+  PASS  TC7 all posts have zero engagement
+
+TC8 — Nick & Olga like Mary's Tech post
+  PASS  TC8 Mary post now has 2 likes  — likes=2
+
+TC9 — Nestor likes Nick's post and dislikes Mary's post
+  PASS  TC9 Nick post has 1 like  — likes=1
+  PASS  TC9 Mary post has 2 likes, 1 dislike  — likes=2 dislikes=1
+
+TC10 — Nick browses Tech: like/dislike counts visible, no comments yet
+  PASS  TC10 Mary: 2 likes / 1 dislike
+  PASS  TC10 Nick: 1 like
+  PASS  TC10 no comments anywhere
+
+TC11 — Mary likes her OWN post (must fail)
+  PASS  TC11 owner cannot like own post (403)  — got 403
+
+TC12 — Nick & Olga comment on Mary's post (round-robin, 2 each)
+  PASS  TC12 Mary post has 4 comments  — count=4
+
+TC13 — Nick browses Tech: likes/dislikes AND comments visible
+  PASS  TC13 Mary post shows 4 comments  — count=4
+
+TC14 — Nestor posts in Health with a short expiry
+  PASS  TC14 Nestor Health post created (201)
+
+TC15 — Mary browses Health: only Nestor's post visible
+  PASS  TC15 exactly 1 Health post (Nestor's)  — count=1
+
+TC16 — Mary comments on Nestor's Health post
+  PASS  TC16 comment added (201)
+
+TC17 — wait for Health post to expire, then Mary dislikes it (must fail)
+  PASS  TC17 interaction after expiry rejected (403)  — got 403
+
+TC18 — Nestor browses Health: 1 post, 1 comment
+  PASS  TC18 one Health post with one comment  — posts=1 comments=1
+
+TC19 — Nick browses expired Sport posts: should be empty
+  PASS  TC19 no expired Sport posts  — count=0
+
+TC20 — Nestor queries most active live Tech post: should be Mary's
+  PASS  TC20 most active Tech post is Mary's  — interest=3
+
+==================================================================================
+RESULT: 24 passed, 0 failed, 24 total
+==================================================================================
+

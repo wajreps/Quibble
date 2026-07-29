@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Quibble API",
+    "description": "All Quibble endpoints for the Cloud Computing coursework. Set the collection variable {{baseUrl}} (e.g. http://localhost:3000 or http://<VM-IP>:3000). Run 'Register' then 'Login' first — Login saves the JWT into {{token}} automatically, and every protected request sends it in the auth-token header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "postId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Register user",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/user/register", "host": ["{{baseUrl}}"], "path": ["api", "user", "register"] },
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"Olga\",\n  \"email\": \"olga@q.com\",\n  \"password\": \"pass123\"\n}" }
+      }
+    },
+    {
+      "name": "2. Login (saves token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body['auth-token']) {",
+              "  pm.collectionVariables.set('token', body['auth-token']);",
+              "  console.log('Saved token');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/user/login", "host": ["{{baseUrl}}"], "path": ["api", "user", "login"] },
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"olga@q.com\",\n  \"password\": \"pass123\"\n}" }
+      }
+    },
+    {
+      "name": "3. Create post (saves postId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body._id) pm.collectionVariables.set('postId', body._id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "auth-token", "value": "{{token}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/posts", "host": ["{{baseUrl}}"], "path": ["api", "posts"] },
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"AI is booming\",\n  \"body\": \"What do you think about the latest models?\",\n  \"topics\": [\"Tech\"],\n  \"expiresInMinutes\": 5\n}" }
+      }
+    },
+    {
+      "name": "4. Browse posts by topic",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "auth-token", "value": "{{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/topic/Tech", "host": ["{{baseUrl}}"], "path": ["api", "posts", "topic", "Tech"] }
+      }
+    },
+    {
+      "name": "5. Browse EXPIRED posts by topic (history)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "auth-token", "value": "{{token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/posts/topic/Tech?status=Expired",
+          "host": ["{{baseUrl}}"], "path": ["api", "posts", "topic", "Tech"],
+          "query": [{ "key": "status", "value": "Expired" }]
+        }
+      }
+    },
+    {
+      "name": "6. Like a post",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "auth-token", "value": "{{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/like", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}", "like"] }
+      }
+    },
+    {
+      "name": "7. Dislike a post",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "auth-token", "value": "{{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/dislike", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}", "dislike"] }
+      }
+    },
+    {
+      "name": "8. Comment on a post",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "auth-token", "value": "{{token}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}/comment", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}", "comment"] },
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Totally agree with this!\"\n}" }
+      }
+    },
+    {
+      "name": "9. Most active live post per topic",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "auth-token", "value": "{{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/topic/Tech/active", "host": ["{{baseUrl}}"], "path": ["api", "posts", "topic", "Tech", "active"] }
+      }
+    },
+    {
+      "name": "10. Get one post by id",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "auth-token", "value": "{{token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["api", "posts", "{{postId}}"] }
+      }
+    }
+  ]
+}
